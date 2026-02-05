@@ -1,181 +1,378 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Serial Terminal</title>
-    <style>
-        /* --- COPY PREVIOUS CSS HERE (No changes needed to base CSS) --- */
-        /* You can paste the CSS from the previous step here. */
-        :root { --bg-color: #242424; --frame-color: #2b2b2b; --text-color: #dce4ee; --accent-blue: #1f538d; --accent-green: #2cc985; --accent-red: #c92c2c; --font-ui: "Roboto Medium", sans-serif; --font-term: "Consolas", monospace; }
-        body { background-color: var(--bg-color); color: var(--text-color); font-family: var(--font-ui); display: flex; flex-direction: column; height: 100vh; margin: 0; overflow: hidden; }
-        .app-container { display: flex; flex-direction: column; height: 100%; padding: 20px; box-sizing: border-box; gap: 15px; }
-        .frame { background-color: var(--frame-color); border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 10px; }
-        .top-frame { justify-content: flex-start; flex-wrap: wrap; }
-        .bottom-frame { justify-content: space-between; }
-        select, input[type="text"] { background-color: #343638; color: white; border: 1px solid #3e4042; padding: 8px; border-radius: 6px; }
-        button { background-color: var(--accent-blue); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        button:disabled { background-color: #555; }
-        #terminal { flex-grow: 1; background-color: #1d1e1e; color: #dce4ee; font-family: var(--font-term); padding: 15px; border-radius: 10px; border: 1px solid #343638; overflow-y: auto; white-space: pre-wrap; }
-        .checkbox-wrapper { display: flex; align-items: center; gap: 5px; font-size: 14px; cursor: pointer; }
-        .grow { flex-grow: 1; }
-        .btn-green { background-color: var(--accent-green); color: black; }
-        .btn-red { background-color: var(--accent-red); }
 
-        /* --- NEW: MODAL STYLING --- */
-        #port-modal {
-            display: none; /* Hidden by default */
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            justify-content: center; align-items: center;
-        }
-        .modal-content {
-            background: var(--frame-color);
-            padding: 20px; border-radius: 10px; width: 300px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.5);
-            display: flex; flex-direction: column; gap: 10px;
-        }
-        .port-item {
-            background: #343638; padding: 10px; border-radius: 5px; cursor: pointer; border: 1px solid transparent;
-        }
-        .port-item:hover { border-color: var(--accent-blue); background: #3e4042; }
-    </style>
+<head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Serial Terminal</title>
+        <style>
+                /* --- COPY PREVIOUS CSS HERE (No changes needed to base CSS) --- */
+                /* You can paste the CSS from the previous step here. */
+                :root {
+                        --bg-color: #242424;
+                        --frame-color: #2b2b2b;
+                        --text-color: #dce4ee;
+                        --accent-blue: #1f538d;
+                        --accent-green: #2cc985;
+                        --accent-red: #c92c2c;
+                        --font-ui: "Roboto Medium", sans-serif;
+                        --font-term: "Consolas", monospace;
+                }
+
+                body {
+                        background-color: var(--bg-color);
+                        color: var(--text-color);
+                        font-family: var(--font-ui);
+                        display: flex;
+                        flex-direction: column;
+                        height: 100vh;
+                        margin: 0;
+                        overflow: hidden;
+                }
+
+                .app-container {
+                        display: flex;
+                        flex-direction: column;
+                        height: 100%;
+                        padding: 20px;
+                        box-sizing: border-box;
+                        gap: 15px;
+                }
+
+                .frame {
+                        background-color: var(--frame-color);
+                        border-radius: 10px;
+                        padding: 15px;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                }
+
+                .top-frame {
+                        justify-content: flex-start;
+                        flex-wrap: wrap;
+                }
+
+                .bottom-frame {
+                        justify-content: space-between;
+                }
+
+                select,
+                input[type="text"] {
+                        background-color: #343638;
+                        color: white;
+                        border: 1px solid #3e4042;
+                        padding: 8px;
+                        border-radius: 6px;
+                }
+
+                button {
+                        background-color: var(--accent-blue);
+                        color: white;
+                        border: none;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-weight: bold;
+                }
+
+                button:disabled {
+                        background-color: #555;
+                }
+
+                #terminal {
+                        flex-grow: 1;
+                        background-color: #1d1e1e;
+                        color: #dce4ee;
+                        font-family: var(--font-term);
+                        padding: 15px;
+                        border-radius: 10px;
+                        border: 1px solid #343638;
+                        overflow-y: auto;
+                        white-space: pre-wrap;
+                }
+
+                .checkbox-wrapper {
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+                        font-size: 14px;
+                        cursor: pointer;
+                }
+
+                .grow {
+                        flex-grow: 1;
+                }
+
+                .btn-green {
+                        background-color: var(--accent-green);
+                        color: black;
+                }
+
+                .btn-red {
+                        background-color: var(--accent-red);
+                }
+
+                /* --- NEW: MODAL STYLING --- */
+                #port-modal {
+                        display: none;
+                        /* Hidden by default */
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: rgba(0, 0, 0, 0.7);
+                        z-index: 1000;
+                        justify-content: center;
+                        align-items: center;
+                }
+
+                .modal-content {
+                        background: var(--frame-color);
+                        padding: 20px;
+                        border-radius: 10px;
+                        width: 300px;
+                        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                }
+
+                .port-item {
+                        background: #343638;
+                        padding: 10px;
+                        border-radius: 5px;
+                        cursor: pointer;
+                        border: 1px solid transparent;
+                }
+
+                .port-item:hover {
+                        border-color: var(--accent-blue);
+                        background: #3e4042;
+                }
+        </style>
 </head>
+
 <body>
 
-<div id="port-modal">
-    <div class="modal-content">
-        <h3 style="margin-top: 0;">Select Port</h3>
-        <div id="port-list-container"></div>
-        <button onclick="cancelSelection()" style="background: #555; margin-top: 10px;">Cancel</button>
-    </div>
-</div>
+        <div id="port-modal">
+                <div class="modal-content">
+                        <h3 style="margin-top: 0;">Select Port</h3>
+                        <div id="port-list-container"></div>
+                        <button onclick="cancelSelection()" style="background: #555; margin-top: 10px;">Cancel</button>
+                </div>
+        </div>
 
-<div class="app-container">
-    <div class="frame top-frame">
-        <label>Port:</label>
-        <button id="btn-select-port" onclick="selectPort()">Select Port</button>
-        <span id="lbl-port-name" style="color: #888; font-size: 0.9em;">(None)</span>
-        <div style="width: 10px;"></div>
-        <label>Baud:</label>
-        <select id="baud-rate">
-            <option value="9600" selected>9600</option>
-            <option value="115200">115200</option>
-            </select>
-        <div style="flex-grow: 1;"></div>
-        <button id="btn-connect" class="btn-green" onclick="toggleConnection()">Connect</button>
-    </div>
+        <div class="app-container">
+                <div class="frame top-frame">
+                        <label>Port:</label>
+                        <button id="btn-select-port" onclick="selectPort()">Select Port</button>
+                        <span id="lbl-port-name" style="color: #888; font-size: 0.9em;">(None)</span>
+                        <div style="width: 10px;"></div>
+                        <label>Baud:</label>
+                        <select id="baud-rate">
+                                <option value="115200">115200</option>
+                                <option value="57600">57600</option>
+                                <option value="38400">38400</option>
+                                <option value="19200">19200</option>
+                                <option value="14400">14400</option>
+                                <option value="9600">9600</option>
+                                <option value="4800">4800</option>
+                        </select>
+                        <div style="flex-grow: 1;"></div>
+                        <button id="btn-connect" class="btn-green" onclick="toggleConnection()">Connect</button>
+                </div>
 
-    <div id="terminal"></div>
+                <div id="terminal"></div>
 
-    <div class="frame bottom-frame">
-        <button onclick="clearTerminal()">Clear</button>
-        <input type="text" id="input-cmd" class="grow" placeholder="Type command..." onkeypress="handleEnter(event)">
-        <button id="btn-send" onclick="sendData()" disabled>Send</button>
-    </div>
-</div>
+                <div class="frame bottom-frame">
+                        <button onclick="clearTerminal()">Clear</button>
+                        <input type="text" id="input-cmd" class="grow" placeholder="Type command..."
+                                onkeypress="handleEnter(event)">
+                        <button id="btn-send" onclick="sendData()" disabled>Send</button>
+                </div>
+        </div>
 
-<script>
-    // Import Electron IPC
-    const { ipcRenderer } = require('electron');
+        <script>
+                const { ipcRenderer } = require('electron');
 
-    let port, reader, outputStream, outputDone, inputDone;
-    let isConnected = false;
+                let port;
+                let reader;
+                let inputDone;
+                let outputDone;
+                let outputStream;
+                let isConnected = false;
 
-    // --- IPC: Listen for Port List from Main Process ---
-    ipcRenderer.on('show-port-list', (event, portList) => {
-        const listContainer = document.getElementById('port-list-container');
-        const modal = document.getElementById('port-modal');
-        listContainer.innerHTML = ""; // Clear old list
+                // --- IPC: Receive Port List from Main ---
+                ipcRenderer.on('show-port-list', (event, portList) => {
+                        const listContainer = document.getElementById('port-list-container');
+                        const modal = document.getElementById('port-modal');
+                        listContainer.innerHTML = "";
 
-        if (portList.length === 0) {
-            listContainer.innerHTML = "<div style='padding:10px; color:#888;'>No devices found.</div>";
-        }
+                        if (!portList || portList.length === 0) {
+                                listContainer.innerHTML = "<div style='padding:10px; color:#888;'>No devices found.</div>";
+                        } else {
+                                portList.forEach(p => {
+                                        const div = document.createElement('div');
+                                        div.className = 'port-item';
+                                        div.innerText = p.displayName || `Port ${p.portId} (${p.vendorId || '?'})`;
+                                        div.onclick = () => {
+                                                ipcRenderer.send('port-selected', p.portId);
+                                                modal.style.display = 'none';
+                                        };
+                                        listContainer.appendChild(div);
+                                });
+                        }
+                        modal.style.display = 'flex';
+                });
 
-        portList.forEach(p => {
-            const div = document.createElement('div');
-            div.className = 'port-item';
-            // Display friendly name or ID
-            div.innerText = p.displayName || `Port ${p.portId} (${p.vendorId || '?'})`; 
-            div.onclick = () => {
-                ipcRenderer.send('port-selected', p.portId); // Tell main process
-                modal.style.display = 'none'; // Hide modal
-            };
-            listContainer.appendChild(div);
-        });
+                function cancelSelection() {
+                        document.getElementById('port-modal').style.display = 'none';
+                        ipcRenderer.send('port-selected', '');
+                }
 
-        modal.style.display = 'flex'; // Show modal
-    });
+                // --- Serial Logic ---
 
-    function cancelSelection() {
-        document.getElementById('port-modal').style.display = 'none';
-        ipcRenderer.send('port-selected', ''); // Send empty string to cancel
-    }
+                async function selectPort() {
+                        // Trigger the main process to find ports
+                        try {
+                                port = await navigator.serial.requestPort();
+                                // Note: In Electron with our custom handler, requestPort 
+                                // will resolve after the IPC exchange completes.
+                                const info = port.getInfo();
+                                document.getElementById('lbl-port-name').innerText = `ID: ${info.usbVendorId || 'Device'}`;
+                        } catch (e) {
+                                console.log("Selection cancelled or failed", e);
+                        }
+                }
 
-    // --- Standard Web Serial Logic (Same as before) ---
-    async function selectPort() {
-        // This triggers 'select-serial-port' in main.js
-        try {
-            port = await navigator.serial.requestPort();
-            const info = port.getInfo();
-            document.getElementById('lbl-port-name').innerText = `ID: ${info.usbVendorId || 'Generic'}`;
-        } catch (e) {
-            console.log("Selection cancelled");
-        }
-    }
+                async function toggleConnection() {
+                        if (isConnected) {
+                                await disconnect();
+                        } else {
+                                await connect();
+                        }
+                }
 
-    async function toggleConnection() {
-        if(isConnected) { await disconnect(); return; }
-        if(!port) { alert("Select a port first!"); return; }
-        
-        try {
-            await port.open({ baudRate: parseInt(document.getElementById('baud-rate').value) });
-            
-            // Setup Streams
-            const encoder = new TextEncoderStream();
-            outputDone = encoder.readable.pipeTo(port.writable);
-            outputStream = encoder.writable;
-            
-            const decoder = new TextDecoderStream();
-            inputDone = port.readable.pipeTo(decoder.writable);
-            reader = decoder.readable.getReader();
+                async function connect() {
+                        if (!port) { alert("Select a port first!"); return; }
 
-            isConnected = true;
-            document.getElementById('btn-connect').innerText = "Disconnect";
-            document.getElementById('btn-connect').className = "btn-red";
-            document.getElementById('btn-send').disabled = false;
-            readLoop();
-        } catch(e) { alert("Error: " + e); }
-    }
+                        try {
+                                const baud = parseInt(document.getElementById('baud-rate').value) || 9600;
+                                await port.open({ baudRate: baud });
 
-    async function disconnect() {
-        if(reader) { await reader.cancel(); reader = null; }
-        if(outputStream) { await outputStream.close(); outputStream = null; }
-        if(port) { await port.close(); }
-        isConnected = false;
-        document.getElementById('btn-connect').innerText = "Connect";
-        document.getElementById('btn-connect').className = "btn-green";
-        document.getElementById('btn-send').disabled = true;
-    }
+                                // 1. Setup Write Stream (Encoder)
+                                const encoder = new TextEncoderStream();
+                                outputDone = encoder.readable.pipeTo(port.writable);
+                                outputStream = encoder.writable;
 
-    async function readLoop() {
-        while(true) {
-            const { value, done } = await reader.read();
-            if(done) break;
-            document.getElementById('terminal').innerText += value;
-        }
-    }
+                                // 2. Setup Read Stream (Decoder)
+                                const decoder = new TextDecoderStream();
+                                inputDone = port.readable.pipeTo(decoder.writable);
+                                reader = decoder.readable.getReader();
 
-    async function sendData() {
-        const writer = outputStream.getWriter();
-        await writer.write(document.getElementById('input-cmd').value + "\n");
-        writer.releaseLock();
-    }
-    
-    function handleEnter(e) { if(e.key === "Enter") sendData(); }
-    function clearTerminal() { document.getElementById('terminal').innerText = ""; }
+                                // 3. UI Updates
+                                isConnected = true;
+                                document.getElementById('btn-connect').innerText = "Disconnect";
+                                document.getElementById('btn-connect').className = "btn-red";
+                                document.getElementById('btn-send').disabled = false;
 
-</script>
+                                // 4. Start Reading
+                                readLoop();
+
+                        } catch (e) {
+                                console.error(e);
+                                alert("Failed to connect: " + e);
+                                // If partial failure, try to cleanup
+                                await disconnect();
+                        }
+                }
+
+                async function disconnect() {
+                        // 1. Close the Reader (Input)
+                        if (reader) {
+                                await reader.cancel();
+                                await inputDone.catch(() => { }); // Ignore errors during close
+                                reader = null;
+                                inputDone = null;
+                        }
+
+                        // 2. Close the Writer (Output)
+                        if (outputStream) {
+                                await outputStream.close();
+                                await outputDone.catch(() => { });
+                                outputStream = null;
+                                outputDone = null;
+                        }
+
+                        // 3. Close the Port
+                        // Now that streams are unlocked, this should work without error
+                        if (port) {
+                                await port.close();
+                        }
+
+                        // 4. UI Updates
+                        isConnected = false;
+                        document.getElementById('btn-connect').innerText = "Connect";
+                        document.getElementById('btn-connect').className = "btn-green";
+                        document.getElementById('btn-send').disabled = true;
+                }
+
+                async function readLoop() {
+                        while (true) {
+                                try {
+                                        const { value, done } = await reader.read();
+                                        if (done) {
+                                                // Reader has been canceled (disconnect called)
+                                                reader.releaseLock();
+                                                break;
+                                        }
+                                        if (value) {
+                                                document.getElementById('terminal').innerText += value;
+                                                // Auto-scroll to bottom
+                                                const term = document.getElementById('terminal');
+                                                term.scrollTop = term.scrollHeight;
+                                        }
+                                } catch (e) {
+                                        console.error(e);
+                                        break;
+                                }
+                        }
+                }
+
+                async function sendData() {
+                        if (!outputStream) return;
+
+                        const input = document.getElementById('input-cmd');
+                        const text = input.value;
+                        const writer = outputStream.getWriter();
+
+                        try {
+                                // Append Newline (common requirement for serial commands)
+                                await writer.write(text + "\n");
+
+                                // Optional: Echo to terminal so you see what you sent
+                                document.getElementById('terminal').innerText += `>> ${text}\n`;
+                                input.value = ""; // Clear input
+                        } catch (e) {
+                                console.error("Send error:", e);
+                                alert("Error sending: " + e);
+                        } finally {
+                                // CRITICAL: Always release the lock, even if write failed
+                                writer.releaseLock();
+                        }
+                }
+
+                function handleEnter(e) {
+                        if (e.key === "Enter") sendData();
+                }
+
+                function clearTerminal() {
+                        document.getElementById('terminal').innerText = "";
+                }
+        </script>
+
 </body>
+
 </html>
